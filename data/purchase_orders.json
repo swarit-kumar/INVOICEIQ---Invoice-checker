@@ -1,0 +1,65 @@
+[
+  {
+    "po_number": "PO-1001",
+    "vendor_id": "V001",
+    "amount": 11800.0,
+    "currency": "USD",
+    "date": "2026-10-01",
+    "status": "open",
+    "description": "Q4 industrial fasteners and tooling"
+  },
+  {
+    "po_number": "PO-1006",
+    "vendor_id": "V001",
+    "amount": 8000.0,
+    "currency": "USD",
+    "date": "2026-10-05",
+    "status": "open",
+    "description": "Safety equipment restock"
+  },
+  {
+    "po_number": "PO-1002",
+    "vendor_id": "V002",
+    "amount": 30000.0,
+    "currency": "USD",
+    "date": "2026-08-20",
+    "status": "open",
+    "description": "Freight services, 3 milestone billing"
+  },
+  {
+    "po_number": "PO-1003",
+    "vendor_id": "V003",
+    "amount": 5400.0,
+    "currency": "USD",
+    "date": "2026-10-10",
+    "status": "open",
+    "description": "Cloud hosting, October"
+  },
+  {
+    "po_number": "PO-1004",
+    "vendor_id": "V004",
+    "amount": 2500.0,
+    "currency": "USD",
+    "date": "2026-10-12",
+    "status": "open",
+    "description": "Office furniture"
+  },
+  {
+    "po_number": "PO-1005",
+    "vendor_id": "V004",
+    "amount": 2480.0,
+    "currency": "USD",
+    "date": "2026-10-14",
+    "status": "open",
+    "description": "Stationery and printer supplies"
+  },
+  {
+    "po_number": "PO-1007",
+    "vendor_id": "V003",
+    "amount": 3000.0,
+    "currency": "USD",
+    "date": "2026-10-18",
+    "status": "open",
+    "description": "Premium support retainer"
+  }
+]

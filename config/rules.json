@@ -1,0 +1,21 @@
+{
+  "tolerance_auto_pct": 2.0,
+  "tolerance_hold_pct": 10.0,
+  "math_tolerance_abs": 0.02,
+  "min_field_confidence": 0.85,
+  "vendor_name_match_threshold": 0.88,
+  "required_fields": [
+    "vendor_name",
+    "invoice_number",
+    "invoice_date",
+    "total"
+  ],
+  "critical_confidence_fields": [
+    "vendor_name",
+    "invoice_number",
+    "subtotal",
+    "tax",
+    "total",
+    "po_number"
+  ]
+}

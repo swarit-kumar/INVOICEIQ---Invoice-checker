@@ -1,0 +1,6 @@
+[
+  {"id": "V001", "name": "Acme Industrial Supplies Inc", "status": "active", "bank_last4": "4821"},
+  {"id": "V002", "name": "BrightPath Logistics LLC", "status": "active", "bank_last4": "7733"},
+  {"id": "V003", "name": "Nimbus Cloud Services Ltd", "status": "active", "bank_last4": "9150"},
+  {"id": "V004", "name": "Orion Office Solutions Inc", "status": "active", "bank_last4": "2064"}
+]

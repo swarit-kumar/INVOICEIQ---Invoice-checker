@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>InvoiceIQ</title>
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#16202e;--mut:#6b7686;--line:#e2e7ee;--pri:#2f5bea;--ok:#168a4a;--warn:#a96b00;--hold:#c05621;--bad:#c53030}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);display:flex;gap:24px;align-items:center;padding:0 24px;position:sticky;top:0;z-index:5}
+header h1{font-size:18px;margin:0;padding:14px 0}header h1 span{color:var(--pri)}
+nav{display:flex;gap:4px}nav button{background:none;border:0;padding:16px 14px;font:inherit;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
+nav button.on{color:var(--ink);border-color:var(--pri);font-weight:600}
+.n{background:var(--hold);color:#fff;border-radius:9px;padding:0 7px;font-size:11px;margin-left:5px}.n:empty{display:none}
+main{max-width:1200px;margin:20px auto;padding:0 20px}.tab{display:none}.tab.on{display:block}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 10px}h3{margin:6px 0;font-size:15px}
+.grid{display:grid;grid-template-columns:340px 1fr;gap:16px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.drop{border:2px dashed #b9c3d3;border-radius:10px;padding:22px;text-align:center;color:var(--mut);cursor:pointer}.drop.over{border-color:var(--pri);background:#eef3ff}
+button.b,.chip{font:inherit;border-radius:7px;border:1px solid var(--line);background:#fff;padding:7px 12px;cursor:pointer}
+button.b.p{background:var(--pri);color:#fff;border-color:var(--pri)}button.b.ok{background:var(--ok);color:#fff;border-color:var(--ok)}button.b.bad{background:var(--bad);color:#fff;border-color:var(--bad)}
+button:disabled{opacity:.5;cursor:not-allowed}
+.chip{display:block;width:100%;text-align:left;margin-top:6px}.chip small{color:var(--mut);display:block}
+ol#steps{list-style:none;margin:0;padding:0}#steps li{display:grid;grid-template-columns:26px 190px 1fr 60px;gap:8px;padding:8px 4px;border-bottom:1px solid var(--line);align-items:start}
+#steps b{font-weight:600}#steps span{color:var(--mut);font-size:13px}#steps em{color:var(--mut);font-style:normal;text-align:right;font-size:12px}
+#steps i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:12px;color:#fff;background:#c9d1dd}
+#steps li.running i{background:var(--pri);animation:p 1s infinite}#steps li.skip i{background:#c9d1dd}#steps li.skip b,#steps li.skip span{color:var(--mut)}#steps li.skip i::before{content:"\2013"}#steps li.pass i{background:var(--ok)}#steps li.warn i{background:var(--warn)}#steps li.hold i{background:var(--hold)}#steps li.fail i{background:var(--bad)}
+li.pass i::before{content:"\2713"}li.warn i::before{content:"!"}li.hold i::before{content:"\23F8"}li.fail i::before{content:"\2715"}li.running i::before{content:"\2022"}
+@keyframes p{50%{opacity:.4}}
+.badge{display:inline-block;border-radius:6px;padding:2px 9px;color:#fff;font-weight:600;font-size:12px;background:#888}
+.APPROVE{--c:var(--ok)}.APPROVE_WITH_FLAG{--c:var(--warn)}.HOLD{--c:var(--hold)}.REJECT{--c:var(--bad)}
+.badge.APPROVE,.badge.APPROVE_WITH_FLAG,.badge.HOLD,.badge.REJECT{background:var(--c)}
+.dec{border-left:6px solid var(--c);background:#fafbfc;padding:10px 14px;border-radius:6px;margin-top:12px}.dec ul{margin:6px 0 6px 18px;padding:0;color:#333}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-weight:500;font-size:12px}
+tr.click{cursor:pointer}tr.click:hover{background:#f3f6fb}.low{background:#fff1e6;color:var(--hold);border-radius:4px;padding:0 5px;font-size:12px}.hi{color:var(--mut);font-size:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}.stat{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}
+.stat b{font-size:24px;display:block}.stat span{color:var(--mut);font-size:12px}
+.bar{height:10px;background:#e8edf4;border-radius:5px;overflow:hidden;min-width:80px}.bar>div{height:100%;background:var(--c,var(--pri))}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:900px){.two{grid-template-columns:1fr}}
+input,select,textarea{font:inherit;padding:7px;border:1px solid #cfd6e0;border-radius:6px;width:100%}label{display:block;color:var(--mut);font-size:12px;margin:8px 0 3px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{width:auto}iframe{width:100%;height:420px;border:1px solid var(--line);border-radius:6px}
+#toast{position:fixed;bottom:18px;right:18px;background:#16202e;color:#fff;padding:10px 16px;border-radius:8px;display:none;max-width:420px;z-index:9}#toast.err{background:var(--bad)}
+.mut{color:var(--mut)}.em{background:#fafbfc;border:1px solid var(--line);border-radius:8px;padding:12px;margin-top:12px}.em textarea{font-family:inherit;min-height:210px}a.b{text-decoration:none;color:inherit;display:inline-block}details{margin-top:12px}summary{cursor:pointer;font-weight:600}.fx input.lowc{border-color:var(--hold);background:#fff7f0}.fx{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:4px 10px}.q{padding:10px;border:1px solid var(--line);border-radius:8px;margin-bottom:8px;cursor:pointer}.q.sel,.q:hover{border-color:var(--pri);background:#f3f6ff}
+.review-block{border:1px solid var(--line);border-radius:8px;padding:12px;margin:12px 0;background:#fff}.review-block h2{margin-bottom:8px}.review-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}@media(max-width:700px){.review-grid{grid-template-columns:1fr}}.review-value{padding:8px;border-radius:6px;background:#f7f9fc;min-width:0;overflow-wrap:anywhere}.review-value small{display:block;color:var(--mut);font-size:11px}.review-value strong{display:block;margin-top:2px}.changed{border-left:3px solid var(--warn)}.issue{padding:8px 10px;border-left:3px solid var(--hold);background:#fff8f2;margin:6px 0;border-radius:4px}.clean{color:var(--ok)}
+</style></head><body>
+<header><h1>Invoice<span>IQ</span></h1>
+<nav><button data-tab="process" class="on">Process</button><button data-tab="dash">Dashboard</button><button data-tab="review">Review queue<span class="n" id="badge"></span></button></nav></header>
+<main>
+<section id="process" class="tab on"><div class="grid">
+ <div>
+  <div class="card"><h2>Upload invoices</h2>
+   <label class="drop" id="drop">Drop PDFs here or click to choose<input id="file" type="file" accept=".pdf,application/pdf" multiple hidden></label>
+   <label style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="slow" checked style="width:auto"> Slow motion (display only)</label></div>
+  <div class="card"><h2>Demo invoices</h2><div id="samples" class="mut">Loading…</div></div>
+ </div>
+ <div class="card"><h2 id="runTitle">Live run</h2><p class="mut" id="idle">Upload an invoice or pick a demo invoice to watch it move through each stage.</p>
+  <ol id="steps"></ol><div id="decision"></div><div id="fields"></div></div>
+</div></section>
+
+<section id="dash" class="tab"><div class="stats" id="stats"></div>
+ <div class="two"><div class="card"><h2>Decisions</h2><div id="byDec"></div></div><div class="card"><h2>Why invoices get stopped</h2><div id="issues"></div></div></div>
+ <div class="two"><div class="card"><h2>Rules (change live)</h2>
+   <div class="row"><div><label>Auto-approve tolerance %</label><input id="rAuto" type="number" step="0.1"></div><div><label>Hold limit %</label><input id="rHold" type="number" step="0.1"></div><div><label>Min field confidence (0-1)</label><input id="rConf" type="number" step="0.05"></div></div>
+   <p><button class="b p" id="saveRules">Save rules</button> <span id="ruleMsg" class="mut"></span></p></div>
+  <div class="card"><h2>Purchase orders</h2><div id="pos"></div><p><button class="b" id="reset">Reset demo data</button></p></div></div>
+ <div class="card"><div class="row"><h2 style="margin:0">History</h2><select id="filter" style="width:auto"><option value="">All decisions</option><option>APPROVE</option><option>APPROVE_WITH_FLAG</option><option>HOLD</option><option>REJECT</option></select><a class="b" href="/api/export.csv">Export CSV</a></div><div id="hist"></div></div>
+ <div class="card"><h2>Assumptions &amp; limits</h2><ul class="mut" style="margin:0 0 0 18px;padding:0"><li>Single currency (USD); no multi-currency or credit notes.</li><li>Two-way match (invoice vs PO). No goods-receipt (3-way) data.</li><li>Auto-approve within 2% over PO, hold up to 10%, reject beyond. Editable above.</li><li>Inferred PO matches are never auto-approved; a human confirms.</li><li>Bank-detail changes always go to a human and the draft goes to internal staff, not the sender.</li><li>Ambiguous dates (03/04/2026) are not guessed; they are sent to review.</li><li>Extraction is rules-based plus free OCR. Unusual layouts fall back to human review, never to a guess.</li><li>Single server, one invoice at a time, so the ledger stays consistent.</li></ul></div>
+</section>
+
+<section id="review" class="tab"><div class="grid"><div><div class="card"><h2>Waiting for a human</h2><div id="queue" class="mut">Nothing waiting.</div></div></div><div id="rpanel" class="card mut">Select an invoice from the queue.</div></div></section>
+</main><div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const E=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const money=n=>n==null?'\u2014':Number(n).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const label=d=>String(d||'').replace(/_/g,' ');
+async function api(u,o){const r=await fetch(u,o);let j={};try{j=await r.json()}catch(e){}if(!r.ok)throw new Error(j.error||r.statusText);return j}
+const send=(u,b,m='POST')=>api(u,{method:m,headers:{'Content-Type':'application/json'},body:JSON.stringify(b||{})});
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className=bad?'err':'';t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',4500)}
+const STAGES=['Completeness','Extraction confidence','Arithmetic','Vendor check','Duplicate check','PO match','PO balance & tolerance','Date sanity'];
+const dirty=new Set(),RK={rAuto:'tolerance_auto_pct',rHold:'tolerance_hold_pct',rConf:'min_field_confidence'};let es=null,running=false,queue=[],minConf=0.85,prevT=0,curRun=null;
+
+/* tabs */
+function show(n){$$('.tab').forEach(t=>t.classList.toggle('on',t.id===n));$$('nav button').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));if(n==='dash')loadDash();if(n==='review')loadReview()}
+$$('nav button').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+
+/* live run view */
+function resetPipeline(title){$('#idle').style.display='none';$('#runTitle').textContent=title;prevT=0;
+ $('#steps').innerHTML=['Extract invoice',...STAGES].map(n=>`<li class="pending" data-n="${E(n)}"><i></i><b>${E(n)}</b><span></span><em></em></li>`).join('');$('#decision').innerHTML='';$('#fields').innerHTML=''}
+const stepEl=n=>$$('#steps li').find(l=>l.dataset.n===n);
+function setStep(n,st,txt,ms){const l=stepEl(n);if(!l)return;l.className=st;l.querySelector('span').textContent=txt||'';l.querySelector('em').textContent=ms!=null?ms+' ms':''}
+function markNext(){const l=$$('#steps li').find(x=>x.classList.contains('pending'));if(l)l.className='running'}
+function fieldsHTML(inv){if(!inv||inv.extraction_error)return inv&&inv.extraction_error?`<p class="mut">No data extracted: ${E(inv.extraction_error)}</p>`:'';
+ const c=inv.field_confidence||{},rows=[['Vendor','vendor_name'],['Invoice #','invoice_number'],['Date','invoice_date'],['PO','po_number'],['Currency','currency'],['Subtotal','subtotal',1],['Tax','tax',1],['Total','total',1],['Bank (last 4)','bank_last4']];
+ const cell=k=>c[k]==null?'':(c[k]<minConf?`<span class="low">${Math.round(c[k]*100)}% low</span>`:`<span class="hi">${Math.round(c[k]*100)}%</span>`);
+ const li=(inv.line_items||[]).map(i=>`<tr><td>${E(i.description)}</td><td>${E(i.qty)}</td><td>${money(i.amount)}</td></tr>`).join('');
+ return `<h2 style="margin-top:16px">Extracted data <span class="mut">(${E((inv._meta||{}).method||'')})</span></h2><table><tr><th>Field</th><th>Value</th><th>Confidence</th></tr>${rows.map(([n,k,m])=>`<tr><td>${n}</td><td>${E(m?money(inv[k]):(inv[k]??'\u2014'))}</td><td>${cell(k)}</td></tr>`).join('')}</table>${li?`<table style="margin-top:8px"><tr><th>Line item</th><th>Qty</th><th>Amount</th></tr>${li}</table>`:''}`}
+function showFinal(f,note){$('#decision').innerHTML=`<div class="dec ${f.decision}"><span class="badge ${f.decision}">${E(label(f.decision))}</span>${note?` <span class="mut">${E(note)}</span>`:''}<h3>${E(f.headline)}</h3>${(f.reasons||[]).filter(r=>!r.endsWith(f.headline)).length?`<ul>${f.reasons.filter(r=>!r.endsWith(f.headline)).map(r=>`<li>${E(r)}</li>`).join('')}</ul>`:''}<p><b>Next:</b> ${E(f.next_action||'')}</p>${(f.vendor_requests||[]).length?`<p><b>Ask the vendor:</b> ${f.vendor_requests.map(E).join(' ')}</p>`:''}</div><p class="row">${f.decision==='HOLD'||f.decision==='REJECT'?'<button class="b" id="bEmail">Draft email</button>':''}<a class="b" href="/api/runs/${curRun}/report">Download decision record</a></p><div id="email"></div>`;const be=$('#bEmail');if(be)be.onclick=()=>showEmail(curRun,'#email')}
+async function showEmail(id,sel){try{const e=await api(`/api/runs/${id}/email`);$(sel).innerHTML=`<div class="em"><span class="badge ${e.audience==='internal'?'HOLD':'APPROVE'}">${e.audience==='internal'?'INTERNAL - do not send to the vendor':'To the vendor'}</span><label>Subject</label><input readonly value="${E(e.subject)}"><label>Message</label><textarea readonly>${E(e.body)}</textarea><p class="row"><button class="b p" id="cp">Copy message</button><span class="mut">Drafts are never sent automatically.</span></p></div>`;$(sel+' #cp').onclick=()=>{navigator.clipboard.writeText(e.subject+'\n\n'+e.body).then(()=>toast('Copied'),()=>toast('Select the text and copy it manually',1))}}catch(x){toast(x.message,1)}}
+function handle(t,ev){
+ if(t==='start'){curRun=ev.run_id;resetPipeline(ev.filename);setStep('Extract invoice','running')}
+ else if(t==='extraction'){const m=ev.invoice._meta||{};setStep('Extract invoice',ev.ok?'pass':'fail',ev.ok?`${m.method||''} \u00b7 ${m.pdf_type||''} PDF`:ev.invoice.extraction_error,ev.t_ms-prevT);prevT=ev.t_ms;$('#fields').innerHTML=fieldsHTML(ev.invoice);markNext()}
+ else if(t==='stage'){setStep(ev.stage,ev.status,ev.summary,ev.t_ms-prevT);prevT=ev.t_ms;markNext()}
+ else if(t==='rerun'){ev.stages.forEach(s=>setStep(s.stage,s.status,s.summary));showFinal(ev,`After ${ev.by} ${ev.action==='fields_corrected'?'corrected the extracted fields':ev.action==='fields_confirmed'?'confirmed the low-confidence values':'assigned '+ev.po_number}`)}
+ else if(t==='final'){showFinal(ev)}
+ else if(t==='end'){done()}
+ else if(t==='error'){toast(ev.message,1);done()}}
+function done(){if(es){es.close();es=null}running=false;refreshBits();nextInQueue()}
+function startRun(id){if(es)es.close();running=true;show('process');es=new EventSource(`/api/runs/${id}/stream?delay=${$('#slow').checked?0.35:0}`);
+ ['start','extraction','stage','rerun','final','end','error'].forEach(t=>es.addEventListener(t,e=>handle(t,JSON.parse(e.data))));
+ es.onerror=()=>{if(es){es.close();es=null;running=false;toast('Connection to the server was lost',1)}}}
+function nextInQueue(){if(!running&&queue.length)startRun(queue.shift())}
+function enqueue(runs){queue.push(...runs.map(r=>r.id));nextInQueue()}
+
+/* upload + samples */
+async function upload(files){if(!files.length)return;const fd=new FormData();[...files].forEach(f=>fd.append('file',f));
+ try{const r=await api('/api/runs',{method:'POST',body:fd});(r.rejected||[]).forEach(x=>toast(`${x.filename}: ${x.reason}`,1));enqueue(r.runs)}catch(e){toast(e.message,1)}}
+$('#file').onchange=e=>{upload(e.target.files);e.target.value=''};
+const dz=$('#drop');['dragover','dragenter'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('over')}));
+['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('over')}));dz.addEventListener('drop',e=>upload(e.dataTransfer.files));
+async function loadSamples(){const s=await api('/api/samples');$('#samples').innerHTML=s.map(x=>`<button class="chip" data-f="${E(x.file)}">${E(x.label)}<small>${E(x.file)} \u2192 expected <span class="badge ${x.expected}">${E(label(x.expected))}</span></small></button>`).join('');
+ $$('#samples .chip').forEach(b=>b.onclick=async()=>{try{enqueue((await send(`/api/samples/${b.dataset.f}/run`)).runs)}catch(e){toast(e.message,1)}})}
+
+/* dashboard */
+const bar=(v,max,c)=>`<div class="bar" style="--c:${c||'var(--pri)'}"><div style="width:${max?Math.round(100*v/max):0}%"></div></div>`;
+async function loadDash(){const [s,runs,rules,pos]=await Promise.all([api('/api/stats'),api('/api/runs?decision='+encodeURIComponent($('#filter').value)),api('/api/rules'),api('/api/pos')]);
+ minConf=rules.effective.min_field_confidence;const by=s.by_decision,money_=k=>(by[k]||{}).amount||0;
+ $('#stats').innerHTML=[['Invoices processed',s.total_runs],['Touchless rate',Math.round(s.touchless_rate*100)+'%'],['Waiting for review',s.pending_review],['Avg time',s.avg_duration_ms+' ms'],['Auto-approved value',money(money_('APPROVE')+money_('APPROVE_WITH_FLAG'))],['Held value',money(money_('HOLD'))]].map(([k,v])=>`<div class="stat"><b>${E(v)}</b><span>${k}</span></div>`).join('');
+ const mx=Math.max(1,...Object.values(by).map(x=>x.count));
+ $('#byDec').innerHTML=Object.keys(by).length?`<table>${Object.entries(by).map(([k,v])=>`<tr class="${k}"><td><span class="badge ${k}">${E(label(k))}</span></td><td>${v.count}</td><td style="width:50%">${bar(v.count,mx,'var(--c)')}</td></tr>`).join('')}</table>`:'<span class="mut">No runs yet.</span>';
+ const im=Math.max(1,...s.top_issues.map(i=>i.count));$('#issues').innerHTML=s.top_issues.length?`<table>${s.top_issues.map(i=>`<tr><td>${E(i.stage)}</td><td>${i.count}</td><td style="width:40%">${bar(i.count,im,'var(--hold)')}</td></tr>`).join('')}</table>`:'<span class="mut">Nothing yet.</span>';
+ const RV={rAuto:rules.effective.tolerance_auto_pct,rHold:rules.effective.tolerance_hold_pct,rConf:rules.effective.min_field_confidence};Object.entries(RV).forEach(([k,v])=>{if(!dirty.has(k))$('#'+k).value=v});
+ $('#pos').innerHTML=`<table><tr><th>PO</th><th>Vendor</th><th>Amount</th><th>Billed</th><th></th></tr>${pos.map(p=>`<tr><td>${E(p.po_number)}</td><td>${E(p.vendor_name)}</td><td>${money(p.amount)}</td><td>${money(p.billed)}</td><td style="width:80px">${bar(Math.min(p.billed,p.amount),p.amount,p.billed>p.amount?'var(--bad)':'var(--ok)')}</td></tr>`).join('')}</table>`;
+ $('#hist').innerHTML=runs.length?`<table><tr><th>#</th><th>File</th><th>Vendor</th><th>Invoice</th><th>Total</th><th>Decision</th><th>Review</th><th>Time</th></tr>${runs.map(r=>`<tr class="click" data-id="${r.id}"><td>${r.id}</td><td>${E(r.filename)}</td><td>${E(r.vendor_name||'\u2014')}</td><td>${E(r.invoice_number||'\u2014')}</td><td>${money(r.total)}</td><td>${r.decision?`<span class="badge ${r.decision}">${E(label(r.decision))}</span>`:E(r.status)}</td><td>${E(r.review_status==='none'?'':r.review_status)}</td><td>${r.duration_ms??''} ms</td></tr>`).join('')}</table>`:'<p class="mut">No runs yet.</p>';
+ $$('#hist tr.click').forEach(t=>t.onclick=()=>startRun(t.dataset.id));setBadge(s.pending_review)}
+$('#filter').onchange=loadDash;
+Object.keys(RK).forEach(k=>$('#'+k).addEventListener('input',()=>dirty.add(k)));  // a refresh must never overwrite what you are typing
+$('#saveRules').onclick=async()=>{const body={};dirty.forEach(k=>body[RK[k]]=+$('#'+k).value);  // send ONLY what you changed
+ if(!dirty.size){$('#ruleMsg').textContent='Change a value first.';return}
+ try{await send('/api/rules',body,'PUT');$('#ruleMsg').textContent='Saved. New runs use these rules.';dirty.clear();loadDash()}catch(e){$('#ruleMsg').textContent=e.message;toast(e.message,1)}};
+$('#reset').onclick=async()=>{if(!confirm('Delete all runs and restore the demo data?'))return;try{await send('/api/reset');toast('Demo data restored');loadDash()}catch(e){toast(e.message,1)}};
+const setBadge=n=>$('#badge').textContent=n||'';
+async function refreshBits(){try{setBadge((await api('/api/stats')).pending_review);if($('#dash').classList.contains('on'))loadDash();if($('#review').classList.contains('on'))loadReview()}catch(e){}}
+
+/* review queue */
+let selId=null;const CF=[['vendor_name','Vendor'],['invoice_number','Invoice #'],['invoice_date','Date'],['po_number','PO'],['currency','Currency'],['subtotal','Subtotal'],['tax','Tax'],['total','Total'],['bank_last4','Bank last 4']];
+async function loadReview(){const q=await api('/api/review');setBadge(q.length);
+ $('#queue').innerHTML=q.length?q.map(r=>`<div class="q ${r.id==selId?'sel':''}" data-id="${r.id}"><b>#${r.id} ${E(r.vendor_name||'Unknown vendor')}</b> \u00b7 ${money(r.total)}<br><span class="mut">${E(r.headline)}</span></div>`).join(''):'<span class="mut">Nothing waiting. Run an invoice that gets held.</span>';
+ $$('#queue .q').forEach(e=>e.onclick=()=>openReview(e.dataset.id));
+ if(!q.some(r=>r.id==selId)){selId=null;$('#rpanel').className='card mut';$('#rpanel').textContent='Select an invoice from the queue.'}}
+function reviewEvidenceHTML(r){
+ const inv=r.extraction||{},orig=inv._original_extraction||{},conf=orig.field_confidence||inv.field_confidence||{};
+ const rows=CF.map(([k,n])=>{const before=orig[k],after=inv[k],changed=JSON.stringify(before??null)!==JSON.stringify(after??null);const c=conf[k];
+   return `<div class="review-value ${changed?'changed':''}"><small>${E(n)}${changed?' · corrected':''}</small><strong>${E(before==null?'—':(typeof before==='number'&&['subtotal','tax','total'].includes(k)?money(before):before))}</strong><small>Original confidence: ${c==null?'Not provided':Math.round(c*100)+'%'}</small>${changed?`<small>Current reviewed value: <b>${E(after==null?'—':(typeof after==='number'&&['subtotal','tax','total'].includes(k)?money(after):after))}</b></small>`:''}</div>`;
+ }).join('');
+ const stages=(r.final?.stages||[]).filter(x=>!['pass','skip'].includes(x.status));
+ const issues=stages.length?stages.map(x=>`<div class="issue"><b>${E(x.stage)}</b> · ${E(x.status)}<br>${E(x.summary||'Needs attention')}</div>`).join(''):'<p class="clean">No outstanding validation issues.</p>';
+ const changes=(r.audit||[]).filter(a=>['fields_corrected','fields_confirmed','po_assigned'].includes(a.action));
+ return `<div class="review-block"><h2>Original extraction vs reviewed values</h2><p class="mut">The left value is what the system first read from the PDF. Corrections and confirmations are shown separately and do not erase the original reading.</p><div class="review-grid">${rows}</div></div><div class="review-block"><h2>Validation issues</h2>${issues}</div>${changes.length?`<div class="review-block"><h2>Review activity</h2>${changes.map(a=>`<div class="issue"><b>${E(a.actor)}</b> · ${E(label(a.action))}<br>${E(a.note||'No note')}<small class="mut">${E(a.at||'')}</small></div>`).join('')}</div>`:''}`;
+}
+async function openReview(id){selId=id;const r=await api('/api/runs/'+id),res=(r.final||{}).resolved||{};
+ if(r.review_status!=='pending'){
+   $('#rpanel').className='card';
+   $('#rpanel').innerHTML=`<div class="row"><span class="badge ${E(r.decision||'HOLD')}">${E(label(r.decision||'Reviewed'))}</span><h3 style="margin:0">#${r.id} ${E(r.filename)}</h3></div><p>${E(r.final?.headline||r.headline||'Review completed')}</p>${reviewEvidenceHTML(r)}<iframe src="${E(r.file_url)}"></iframe><p class="mut">This invoice has already left the review queue. This view is read-only.</p>`;
+   return;
+ }
+ const pm=((r.final||{}).stages||[]).find(s=>s.stage==='PO match'),cands=(pm&&pm.details.candidates)||[];
+ const lowF=CF.map(x=>x[0]).filter(k=>r.extraction[k]!=null&&((r.extraction.field_confidence||{})[k]??1)<minConf);
+ const pos=(await api('/api/pos')).filter(p=>!res.vendor_id||p.vendor_id===res.vendor_id);
+ $('#rpanel').className='card';$('#rpanel').innerHTML=`<div class="row"><span class="badge HOLD">HOLD</span><h3 style="margin:0">#${r.id} ${E(r.filename)}</h3></div><p>${E(r.final.headline)}</p>
+ <ul>${(r.final.reasons||[]).filter(x=>!x.endsWith(r.final.headline)).map(x=>`<li>${E(x)}</li>`).join('')}</ul>${(r.final.vendor_requests||[]).length?`<p><b>Ask the vendor:</b> ${r.final.vendor_requests.map(E).join(' ')}</p>`:''}
+ ${reviewEvidenceHTML(r)}<div class="two"><div><iframe src="${E(r.file_url)}"></iframe></div><div>${fieldsHTML(r.extraction)}</div></div>
+ <p class="row"><button class="b" id="bEm2">Draft email</button>${lowF.length?`<button class="b p" id="bConfirm">Confirm as read: ${E(lowF.join(', '))}</button>`:''}</p>${lowF.length?`<p class="mut">Orange fields were read with low confidence. Check them against the PDF, then confirm (note required) or fix them.</p>`:''}<div id="email2"></div>
+ <details><summary>Fix wrongly extracted values</summary><div class="fx">${CF.map(([k,n])=>`<div><label>${n}</label><input data-k="${k}" class="${lowF.includes(k)?'lowc':''}" value="${E(r.extraction[k]??'')}"></div>`).join('')}</div><p><button class="b p" id="bFix">Save corrections &amp; re-run rules</button> <span class="mut">Needs a note below.</span></p></details>
+ <h2 style="margin-top:16px">Your decision</h2><label>Your name</label><input id="who" value="${E(localStorage.getItem('who')||'')}" placeholder="e.g. Asha"><label>Note (required to approve or reject)</label><textarea id="note" rows="2"></textarea>
+ <label class="row" style="margin-top:8px"><input type="checkbox" id="bankCallback" style="width:auto"> I verified changed bank details by calling a previously known vendor contact</label>
+ <p class="row"><button class="b ok" id="bApprove">Approve</button><button class="b bad" id="bReject">Reject</button></p>
+ <div class="row"><div style="flex:1"><label>Or assign a PO and re-run the rules</label><select id="poSel">${pos.map(p=>{const c=cands.find(x=>x.po_number===p.po_number);return `<option value="${E(p.po_number)}">${E(p.po_number)} \u2014 ${E(p.description)} (remaining ${money(p.remaining)})${c?` \u2014 ${Math.round(c.score*100)}% match`:''}</option>`}).join('')}</select></div><button class="b p" id="bAssign" style="align-self:flex-end">Assign &amp; re-run</button></div><div id="hist2"></div>`;
+ const act=async(b)=>{localStorage.setItem('who',$('#who').value);try{const j=await send(`/api/runs/${id}/review`,{reviewer:$('#who').value||'reviewer',note:$('#note').value,...b});toast(`Saved: ${label(j.decision)} (${j.review_status})`);selId=j.review_status==='pending'?id:null;await loadReview();await openReview(id)}catch(e){toast(e.message,1)}};
+ $('#bEm2').onclick=()=>showEmail(id,'#email2');if($('#bConfirm'))$('#bConfirm').onclick=()=>act({action:'confirm',fields:lowF});$('#bFix').onclick=()=>{const f={};$$('#rpanel [data-k]').forEach(i=>{if(i.value!==String(r.extraction[i.dataset.k]??''))f[i.dataset.k]=i.value});if(!Object.keys(f).length)return toast('Change at least one value first',1);act({action:'correct',fields:f})};$('#bApprove').onclick=()=>act({action:'approve',bank_callback_verified:$('#bankCallback').checked});$('#bReject').onclick=()=>act({action:'reject'});$('#bAssign').onclick=()=>act({action:'assign_po',po_number:$('#poSel').value})}
+
+loadSamples().catch(e=>toast(e.message,1));api('/api/rules').then(r=>minConf=r.effective.min_field_confidence).catch(()=>{});refreshBits();
+</script></body></html>

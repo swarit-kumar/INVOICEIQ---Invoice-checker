@@ -1,0 +1,19 @@
+# Everything below is FREE.
+pdfplumber
+pypdf
+pillow
+flask
+pytest
+pypdfium2
+# OCR for scanned PDFs: pure pip, no separate program to install
+rapidocr-onnxruntime; python_version < "3.13"
+rapidocr; python_version >= "3.13"
+onnxruntime; python_version >= "3.13"
+# Optional second OCR engine (needs the Tesseract program installed as well)
+# pytesseract
+# Only to regenerate the sample PDFs
+reportlab
+# Only to run the browser tests (tests/test_ui.py)
+# playwright
+# OPTIONAL and PAID: only if you choose --claude mode
+# anthropic

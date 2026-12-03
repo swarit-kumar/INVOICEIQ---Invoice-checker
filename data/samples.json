@@ -1,0 +1,52 @@
+[
+  {
+    "file": "01_happy_path.pdf",
+    "label": "Happy path: clean PDF, exact PO match",
+    "expected": "APPROVE"
+  },
+  {
+    "file": "02_near_miss_tolerance.pdf",
+    "label": "Near-miss: 1.5% over PO, inside tolerance",
+    "expected": "APPROVE_WITH_FLAG"
+  },
+  {
+    "file": "03_split_po_overrun.pdf",
+    "label": "Split PO: 3rd invoice pushes cumulative billing over PO",
+    "expected": "HOLD"
+  },
+  {
+    "file": "04_fuzzy_duplicate.pdf",
+    "label": "Duplicate: same invoice resent, number reformatted",
+    "expected": "REJECT"
+  },
+  {
+    "file": "05_missing_po_ref.pdf",
+    "label": "Missing PO reference: infer candidates, never auto-approve",
+    "expected": "HOLD"
+  },
+  {
+    "file": "06_scanned_low_confidence.pdf",
+    "label": "Scanned/low-quality PDF: uncertain fields go to a human",
+    "expected": "HOLD"
+  },
+  {
+    "file": "07_bank_details_changed.pdf",
+    "label": "Changed bank details: classic payment-fraud signal",
+    "expected": "HOLD"
+  },
+  {
+    "file": "08_unapproved_vendor.pdf",
+    "label": "Unapproved vendor",
+    "expected": "REJECT"
+  },
+  {
+    "file": "09_missing_number_and_date.pdf",
+    "label": "Missing data: no invoice number and no date",
+    "expected": "HOLD"
+  },
+  {
+    "file": "10_tax_embedded.pdf",
+    "label": "Bundled invoice: tax embedded, no subtotal row",
+    "expected": "APPROVE"
+  }
+]

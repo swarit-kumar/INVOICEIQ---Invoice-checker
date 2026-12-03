@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment variables
+.env
+.env.*
+
+# Generated database and uploads
+invoiceiq.db
+*.sqlite
+*.sqlite3
+uploads/
+
+# IDE
+.vscode/
